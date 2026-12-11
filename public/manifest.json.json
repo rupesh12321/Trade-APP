@@ -1,0 +1,12 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "Global Trade",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "GTINR",
+  "start_url": "/",
+  "theme_color": "#ffffff",
+  "id": "Global Trade"
+}
