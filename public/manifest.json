@@ -1,7 +1,7 @@
 {
-  "name": "FX PRO - Live Trading Terminal",
-  "short_name": "FX PRO",
-  "start_url": "/index.html",
+  "name": "Global Trade",
+  "short_name": "GTINR",
+  "start_url": "/",
   "display": "standalone",
   "background_color": "#131722",
   "theme_color": "#131722",
