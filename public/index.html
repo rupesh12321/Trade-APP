@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#131722" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="profile.jpg" />
+  <title>Trade APP - Rupesh Ramavtar Sharma</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="pair-info">
+      <span class="brand-logo">FX PRO</span>
+      <span class="pair-name" id="pair-title">XAU/USD</span>
+      <span class="price-badge" id="live-price">2654.80</span>
+    </div>
+
+    <!-- Trading Account Summary Strip -->
+    <div class="account-metrics" id="account-metrics">
+      <div class="metric"><span>Balance:</span> <strong id="metric-balance">₹3.75</strong></div>
+      <div class="metric"><span>Equity:</span> <strong id="metric-equity" class="green">₹3.75</strong></div>
+      <div class="metric"><span>Margin:</span> <strong id="metric-margin">₹0.00</strong></div>
+      <div class="metric"><span>Free Margin:</span> <strong id="metric-freemargin">₹3.75</strong></div>
+    </div>
+
+    <div class="user-top">
+      <div class="currency-box">
+        <select id="currency-select" onchange="changeCurrency(this.value)">
+          <option value="INR" selected>INR (₹)</option>
+          <option value="USD">USD ($)</option>
+        </select>
+      </div>
+
+      <div class="top-profile-chip" onclick="openProfileTab()" title="Verified Profile">
+        <img src="profile.jpg" alt="Rupesh" class="top-avatar" onerror="this.src='https://ui-avatars.com/api/?name=Rupesh+Sharma&background=2962ff&color=fff'" />
+        <span id="top-username" class="hide-mobile">Rupesh Ramavtar Sharma</span>
+        <span class="verified-dot" title="KYC Verified">✓</span>
+      </div>
+
+      <button onclick="logout()" class="btn-logout">Logout</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="workspace">
+    <!-- Navigation Sidebar (Auto-converts to Bottom App Bar on Mobile) -->
+    <aside class="sidebar">
+      <button id="nav-chart" class="nav-btn active" onclick="openTab('tab-chart', this)">📈 <span>Chart</span></button>
+      <button id="nav-transactions" class="nav-btn" onclick="openTab('tab-transactions', this)">💳 <span>Wallet</span></button>
+      <button id="nav-statements" class="nav-btn" onclick="openTab('tab-statements', this)">📄 <span>Trades</span></button>
+      <button id="nav-pnl" class="nav-btn" onclick="openTab('tab-pnl', this)">📊 <span>P&L</span></button>
+      <button id="nav-profile" class="nav-btn" onclick="openTab('tab-profile', this)">👤 <span>Profile</span></button>
+    </aside>
+
+    <!-- Content Area -->
+    <section class="content-area">
+      
+      <!-- TAB 1: CHART + BUY/SELL ORDER PANEL -->
+      <div id="tab-chart" class="tab-panel active">
+        <div class="sub-toolbar">
+          <div class="chart-controls">
+            <button id="sym-XAUUSD" class="active" onclick="switchSymbol('XAUUSD')">🟡 XAU/USD</button>
+            <button id="sym-EURUSD" onclick="switchSymbol('EURUSD')">💶 EUR/USD</button>
+            <button id="sym-NAS100" onclick="switchSymbol('NAS100')">📊 NAS100</button>
+          </div>
+
+          <div class="chart-controls">
+            <button id="btn-candle" class="active" onclick="switchChart('candlestick')">Candle</button>
+            <button id="btn-line" onclick="switchChart('line')">Line</button>
+            <button id="btn-bar" onclick="switchChart('bar')">Bar</button>
+          </div>
+
+          <div class="trade-quick-info">
+            <span style="color:#26a69a;font-weight:700;">● LIVE</span>
+            <span>Spread: <strong id="live-spread">0.12</strong></span>
+          </div>
+        </div>
+
+        <div class="chart-trade-split">
+          <div class="chart-and-positions">
+            <div id="chart-container"></div>
+
+            <!-- Right Side Order Execution Panel (Stacks smoothly on mobile) -->
+            <aside class="order-panel">
+              <div class="order-panel-header">
+                <h4 id="order-symbol-title">XAU/USD</h4>
+                <span>Market Execution</span>
+              </div>
+
+              <div class="order-inputs-grid">
+                <div class="order-field">
+                  <label>Lot Size</label>
+                  <div class="lot-stepper">
+                    <button type="button" onclick="adjustLot(-0.05)">-</button>
+                    <input type="number" id="order-lot" value="0.10" step="0.01" min="0.01" max="50" />
+                    <button type="button" onclick="adjustLot(0.05)">+</button>
+                  </div>
+                  <div class="quick-lots">
+                    <button type="button" onclick="setLot(0.01)">0.01</button>
+                    <button type="button" onclick="setLot(0.10)">0.10</button>
+                    <button type="button" onclick="setLot(0.50)">0.50</button>
+                    <button type="button" onclick="setLot(1.00)">1.00</button>
+                  </div>
+                </div>
+
+                <div class="sl-tp-pair">
+                  <div class="order-field">
+                    <label>Stop Loss</label>
+                    <input type="number" id="order-sl" step="any" placeholder="Optional" />
+                  </div>
+                  <div class="order-field">
+                    <label>Take Profit</label>
+                    <input type="number" id="order-tp" step="any" placeholder="Optional" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="order-buttons">
+                <button type="button" class="btn-sell" onclick="placeOrder('SELL')">
+                  <span class="btn-dir">SELL BY MARKET</span>
+                  <strong id="sell-btn-price">2654.68</strong>
+                </button>
+                <button type="button" class="btn-buy" onclick="placeOrder('BUY')">
+                  <span class="btn-dir">BUY BY MARKET</span>
+                  <strong id="buy-btn-price">2654.80</strong>
+                </button>
+              </div>
+
+              <div id="order-feedback" class="order-toast"></div>
+            </aside>
+
+            <!-- Live Open Positions Drawer -->
+            <div class="open-positions-box">
+              <div class="pos-header">
+                <span>Open Positions (<strong id="open-pos-count">0</strong>)</span>
+                <span id="floating-pnl-text">Floating P&L: ₹0.00</span>
+              </div>
+              <div class="pos-table-wrap">
+                <table class="data-table compact-table">
+                  <thead>
+                    <tr>
+                      <th>Ticket</th>
+                      <th>Symbol</th>
+                      <th>Type</th>
+                      <th>Lot</th>
+                      <th>Open</th>
+                      <th>Current</th>
+                      <th>SL/TP</th>
+                      <th>Live P&L</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="open-positions-tbody">
+                    <tr><td colspan="9" style="text-align:center;color:#868993;">Koi active trade nahi hai. Buy/Sell order lagayein.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: PROFILE WITH VERIFIED PHOTO HEADER -->
+      <div id="tab-profile" class="tab-panel">
+        <div class="panel-card">
+          <div class="profile-hero">
+            <div class="avatar-ring">
+              <img src="profile.jpg" alt="Rupesh Ramavtar Sharma" class="profile-avatar-lg" onerror="this.src='https://ui-avatars.com/api/?name=Rupesh+Sharma&background=2962ff&color=fff'" />
+              <span class="avatar-check" title="Identity Verified">✓</span>
+            </div>
+            <div class="hero-details">
+              <div class="hero-name-row">
+                <h2>Rupesh Ramavtar Sharma</h2>
+                <span class="verified-pill">✓ KYC & Bank Verified</span>
+              </div>
+              <p>rupesharma066@gmail.com • ID: <strong>FX-8849201</strong></p>
+              <div class="hero-tags">
+                <span>Balance: <strong class="green" id="profile-avail-bal">₹3.75</strong></span>
+                <span>•</span>
+                <span>Tier: <strong>Pro ECN</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-grid">
+            <div class="info-box"><span>Full Name</span><strong>Rupesh Ramavtar Sharma</strong></div>
+            <div class="info-box"><span>Email ID</span><strong>rupesharma066@gmail.com</strong></div>
+            <div class="info-box"><span>Trading Account ID</span><strong>FX-8849201</strong></div>
+            <div class="info-box"><span>Available Balance</span><strong class="green" id="profile-bal-box">₹3.75</strong></div>
+            <div class="info-box"><span>Account Type</span><strong>Pro ECN (Raw Spread)</strong></div>
+            <div class="info-box"><span>Active Currency</span><strong id="profile-currency">INR (₹)</strong></div>
+            <div class="info-box"><span>KYC Status</span><strong class="green">Verified ✓ (Level 2)</strong></div>
+            <div class="info-box"><span>2FA Security</span><strong class="green">Enabled</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: TRANSACTIONS (DEPOSIT & WITHDRAWAL + HISTORY) -->
+      <div id="tab-transactions" class="tab-panel">
+        <div class="panel-card">
+          <div class="card-header-flex">
+            <h3>Wallet: Deposit & Withdraw (<span class="curr-label">INR</span>)</h3>
+            <div class="badge-group">
+              <span class="summary-pill" id="txn-dep-badge">Deposits: ₹0.00</span>
+              <span class="summary-pill red-pill" id="txn-wd-badge">Withdrawals: ₹0.00</span>
+            </div>
+          </div>
+
+          <!-- Add Deposit & Request Withdrawal Box -->
+          <div class="wallet-action-box">
+            <div class="wallet-inputs">
+              <div class="w-field">
+                <label>Amount (<span class="curr-label">INR</span>)</label>
+                <input type="number" id="wallet-amount" placeholder="e.g. 5000" min="1" step="any" />
+              </div>
+              <div class="w-field">
+                <label>Payment Method</label>
+                <select id="wallet-method">
+                  <option value="UPI Instant">UPI Instant</option>
+                  <option value="IMPS / Bank Transfer">IMPS / Bank Transfer</option>
+                  <option value="USDT (TRC20)">USDT (TRC20)</option>
+                </select>
+              </div>
+            </div>
+            <div class="wallet-btns">
+              <button type="button" class="btn-deposit" onclick="processWallet('Deposit')">+ Add Deposit</button>
+              <button type="button" class="btn-withdraw" onclick="processWallet('Withdrawal')">- Withdraw Funds</button>
+            </div>
+            <div id="wallet-toast" class="wallet-toast"></div>
+          </div>
+
+          <div class="filter-bar">
+            <div class="filter-inputs">
+              <label>From: <input type="date" id="txn-from" /></label>
+              <label>To: <input type="date" id="txn-to" /></label>
+              <button class="btn-filter" onclick="applyTxnFilter()">Filter</button>
+              <button class="btn-reset" onclick="resetTxnFilter()">All</button>
+            </div>
+            <div class="quick-presets">
+              <button onclick="setTxnPreset('2026-12-08', '2026-12-09')">8–9 Dec (₹47k)</button>
+              <button onclick="setTxnPreset('2026-11-01', '2026-12-31')">Nov–Dec</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Txn ID</th>
+                  <th>Date & Time</th>
+                  <th>Type</th>
+                  <th>Method</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="transactions-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: STATEMENTS -->
+      <div id="tab-statements" class="tab-panel">
+        <div class="panel-card">
+          <div class="card-header-flex">
+            <h3>Closed Trades Statement (<span class="curr-label">INR</span>)</h3>
+            <span class="summary-pill red-pill" id="stmt-net-badge">Net P&L: -₹1,50,000.35</span>
+          </div>
+
+          <div class="filter-bar">
+            <div class="filter-inputs">
+              <label>From: <input type="date" id="stmt-from" /></label>
+              <label>To: <input type="date" id="stmt-to" /></label>
+              <button class="btn-filter" onclick="applyStmtFilter()">Filter</button>
+              <button class="btn-reset" onclick="resetStmtFilter()">All</button>
+            </div>
+            <div class="quick-presets">
+              <button onclick="setStmtPreset('2026-12-08', '2026-12-09')">8–9 Dec (-₹47k)</button>
+              <button onclick="setStmtPreset('2026-11-01', '2026-12-31')">Nov–Dec (-₹63k)</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Ticket</th>
+                  <th>Date & Time</th>
+                  <th>Symbol</th>
+                  <th>Order</th>
+                  <th>Lot</th>
+                  <th>Open</th>
+                  <th>Close</th>
+                  <th>Profit / Loss</th>
+                </tr>
+              </thead>
+              <tbody id="statements-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: PROFIT & LOSS -->
+      <div id="tab-pnl" class="tab-panel">
+        <div class="panel-card">
+          <div class="card-header-flex">
+            <h3>Date-Wise Profit & Loss (<span class="curr-label">INR</span>)</h3>
+            <span class="summary-pill red-pill" id="pnl-grand-total">Exact Period P&L: -₹1,50,000.35</span>
+          </div>
+
+          <div class="filter-bar">
+            <div class="filter-inputs">
+              <label>From: <input type="date" id="pnl-from" /></label>
+              <label>To: <input type="date" id="pnl-to" /></label>
+              <button class="btn-filter" onclick="applyPnlFilter()">Check</button>
+              <button class="btn-reset" onclick="resetPnlFilter()">All</button>
+            </div>
+            <div class="quick-presets">
+              <button onclick="setPnlPreset('2026-12-08', '2026-12-09')">8–9 Dec (-₹47k)</button>
+              <button onclick="setPnlPreset('2026-11-01', '2026-12-31')">Nov–Dec (-₹63k)</button>
+              <button onclick="setPnlPreset('2026-01-01', '2026-10-31')">Jan–Oct (-₹87k)</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date & Day</th>
+                  <th>Trades</th>
+                  <th>Wins</th>
+                  <th>Losses</th>
+                  <th>Gross Profit</th>
+                  <th>Gross Loss</th>
+                  <th>Net P&L</th>
+                </tr>
+              </thead>
+              <tbody id="pnl-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
