@@ -3,14 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Login - Forex Pro Terminal</title>
+  <meta name="theme-color" content="#131722" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/logo-192.png" />
+  <title>Global Trade - GTINR</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="login-body">
   <div class="login-card">
     <div class="login-header">
-      <h2>Forex Pro Terminal</h2>
-      <p>Apne trading account mein login karein</p>
+      <img src="/logo-192.png" alt="GTINR" style="height:40px;width:auto;border-radius:6px;background:#fff;padding:4px;margin-bottom:8px;" onerror="this.style.display='none'" />
+      <h2>Global Trade</h2>
+      <p>Apne GTINR trading account mein login karein</p>
     </div>
 
     <form id="login-form">
@@ -31,6 +35,12 @@
   </div>
 
   <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = document.getElementById('email').value.trim();
